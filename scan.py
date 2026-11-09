@@ -9,7 +9,7 @@ def main():
         "cryptographic risks."
     ))
     parser.add_argument("hostname", type=str, help="Target hostname or IP address to scan (e.g. google.com).")
-    parser.add_argument("-p", "--port", type=int, default=443, help="Port to scan (default: 443).")
+    parser.add_argument("-p", "--port", type=int, default=443, help="Port to scan (default: 80, 443).")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output for the handshake.")
     args = parser.parse_args()
     
@@ -33,10 +33,9 @@ def default_connect(addr):
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE
         
-        with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock:
-            with context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
-                print(f">> [INFO] Successfully connected to {addr.hostname}:{addr.port} using {ssock.version()}")
-                return True
+        with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock, context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
+            print(f">> [INFO] Successfully connected to {addr.hostname}:{addr.port} using {ssock.version()}")
+            return True
             
     except (socket.timeout, TimeoutError) as e:
         if addr.verbose:
@@ -72,10 +71,9 @@ def check_tls_version(addr):
                 warnings.simplefilter("ignore", category=DeprecationWarning)
                 context.minimum_version = ver
                 context.maximum_version = ver
-            
-            with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock:
-                with context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
-                    print(f">> [INFO] {addr.hostname}:{addr.port} supports {ssock.version()}")
+
+            with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock, context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
+                print(f">> [INFO] {addr.hostname}:{addr.port} supports {ssock.version()}")
         
         except (socket.timeout, TimeoutError) as e:
             if addr.verbose:
@@ -89,19 +87,22 @@ def check_tls_version(addr):
             if addr.verbose:
                 print(f"-- [VERBOSE] {addr.hostname}:{addr.port} does not support {name}: {e}")
 
+        except Exception as e:
+            if addr.verbose:
+                print(f"** [ERROR] Could not check {name} for {addr.hostname}:{addr.port}: {e}")
+
 # Check the certificate of the server
 def check_certificate(addr):
     try:
         context = ssl.create_default_context()
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE
-        
-        with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock:
-            with context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
-                cert_der = ssock.getpeercert(binary_form=True)
-                print(f">> [INFO] Certificate for {addr.hostname}:{addr.port} found.")
-                if addr.verbose:
-                    print(f"-- [VERBOSE] Certificate details:\n{ssl.DER_cert_to_PEM_cert(cert_der)}")
+
+        with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock, context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
+            cert_der = ssock.getpeercert(binary_form=True)
+            print(f">> [INFO] Certificate for {addr.hostname}:{addr.port} found.")
+            if addr.verbose:
+                print(f"-- [VERBOSE] Certificate details:\n{ssl.DER_cert_to_PEM_cert(cert_der)}")
                 
     except (socket.timeout, TimeoutError) as e:
         if addr.verbose:
@@ -139,10 +140,9 @@ def probe_weak_ciphers(addr):
             context.check_hostname = False
             context.verify_mode = ssl.CERT_NONE
             context.set_ciphers(cipher)
-            
-            with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock:
-                with context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
-                    print(f">> [INFO] {addr.hostname}:{addr.port} supports weak cipher: {cipher}")
+
+            with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock, context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
+                print(f">> [INFO] {addr.hostname}:{addr.port} supports weak cipher: {cipher}")
         
         except (socket.timeout, TimeoutError) as e:
             if addr.verbose:
@@ -156,6 +156,9 @@ def probe_weak_ciphers(addr):
             if addr.verbose:
                 print(f"-- [VERBOSE] {addr.hostname}:{addr.port} does not support weak cipher {cipher}: {e}")
 
+        except Exception as e:
+            if addr.verbose:
+                print(f"** [ERROR] Could not check weak cipher {cipher} for {addr.hostname}:{addr.port}: {e}")
 
 # Quantum risk evaluation logic
 def evaluate_quantum_risk(addr):
