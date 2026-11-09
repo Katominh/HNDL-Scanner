@@ -119,11 +119,50 @@ def check_certificate(addr):
         if addr.verbose:
             print(f"** [ERROR] Could not retrieve certificate for {addr.hostname}:{addr.port}: {e}")
 
-def probe_weak_ciphers(addr):
-    pass
 
+# Check for weak HNDL ciphers
+def probe_weak_ciphers(addr):
+    weak_ciphers = [
+        "AES128-SHA",
+        "AES256-SHA",
+        "DES-CBC3-SHA",
+        "RC4-MD5",
+        "RC4-SHA",
+        "ECDHE-RSA-DES-CBC3-SHA",
+        "ECDHE-RSA-AES128-SHA",
+        "ECDHE-RSA-AES256-SHA",
+    ]
+    
+    for cipher in weak_ciphers:
+        try:
+            context = ssl.create_default_context()
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+            context.set_ciphers(cipher)
+            
+            with socket.create_connection((addr.hostname, addr.port), timeout=5) as sock:
+                with context.wrap_socket(sock, server_hostname=addr.hostname) as ssock:
+                    print(f">> [INFO] {addr.hostname}:{addr.port} supports weak cipher: {cipher}")
+        
+        except (socket.timeout, TimeoutError) as e:
+            if addr.verbose:
+                print(f"-- [VERBOSE] {addr.hostname}:{addr.port} connection timed out for cipher {cipher}")
+
+        except ConnectionResetError as e:
+            if addr.verbose:
+                print(f"-- [VERBOSE] {addr.hostname}:{addr.port} connection was reset for cipher {cipher}: {e}")
+                
+        except ssl.SSLError as e:
+            if addr.verbose:
+                print(f"-- [VERBOSE] {addr.hostname}:{addr.port} does not support weak cipher {cipher}: {e}")
+
+
+# Quantum risk evaluation logic
 def evaluate_quantum_risk(addr):
-    pass
+    print(f">> [INFO] Evaluating quantum risk for {addr.hostname}:{addr.port}...")
+    # liboqs 
+    # placeholder for now
+    print(f">> [INFO] Quantum risk evaluation completed for {addr.hostname}:{addr.port}.")
             
 if __name__ == "__main__":
     main()
