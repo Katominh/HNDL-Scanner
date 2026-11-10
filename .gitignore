@@ -17,6 +17,7 @@ ENV/
 # Scan Results and Logs
 nmap_tls_scan_results.txt
 hndl_scan_results.txt
+test.py
 *.log
 
 # IDEs and Editors

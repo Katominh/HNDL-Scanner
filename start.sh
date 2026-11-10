@@ -25,17 +25,16 @@ if [[ "$RUN_NMAP" =~ ^[Yy]$ ]]; then
     echo "=================================================="
     echo "[*] Running Nmap TLS & Port Recon on $TARGET..."
     echo "=================================================="
-    nmap -F -A --script ssl-enum-ciphers "$TARGET" -oN "$SCRIPT_DIR/nmap_tls_scan_results.txt"
+    nmap -F -A --script ssl-enum-ciphers "$TARGET" 2>&1 | tee "$SCRIPT_DIR/nmap_tls_scan_results.txt"
 else
-    echo "> Skipping Nmap TLS & Port Recon scan."
+    echo "[-] Skipping Nmap TLS & Port Recon scan."
 fi
 
+# Run the HNDL Python Scanner
 echo ""
 echo "=================================================="
 echo "[*] Running HNDL Python Scanner on $TARGET..."
 echo "=================================================="
-# Executes your Python scanner script using the detected environment
-"$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" -v "$TARGET" > "$SCRIPT_DIR/hndl_scan_results.txt"
-
+"$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" -v "$TARGET" 2>&1 | tee "$SCRIPT_DIR/hndl_scan_results.txt"
 echo ""
 echo "[+] Scanning pipeline complete."
