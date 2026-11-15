@@ -34,12 +34,25 @@ def main():
     result["findings"] = evaluate_quantum_risk(args, result)
 
     # Done
-    print(
-        f">> [COMPLETED] HNDL vulnerability scan completed for {args.hostname}:{args.port}",
-        ">> [INFO] Scan results:",
-        json.dumps(result, indent=2),
-        sep="\n",
-    )
+    if args.verbose:
+        print(
+            f">> [COMPLETED] HNDL vulnerability scan completed for {args.hostname}:{args.port}",
+            ">> [COMPLETED] Scan results:", json.dumps(result, indent=2), sep="\n"
+        )
+
+    else:
+        print(
+            f">> [COMPLETED] HNDL vulnerability scan completed for {args.hostname}:{args.port}",
+            ">> [COMPLETED] See the scan results in hndl_scan_results.json for details.", sep="\n"
+        )
+
+        # Prints only findings
+        if result["findings"]:
+            print(
+                ">> [COMPLETED] Findings summary:",
+                json.dumps(result["findings"], indent=2),
+                sep="\n"
+            )
     return result
 
 
