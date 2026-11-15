@@ -1,6 +1,6 @@
 import socket, ssl, warnings
-from cryptography import x509
-from cryptography.hazmat.primitives.asymmetric import ec, ed25519, ed448, rsa
+
+from certificate_x509 import inspect_cer
 
 # =============================================================================================
 # CORE FUNCTION SCANS
@@ -109,23 +109,11 @@ def check_certificate(addr):
 
             # Inspect the public key type and size
             try:
-                cert = x509.load_der_x509_certificate(cert_der)
-                public_key = cert.public_key()
-
-                if isinstance(public_key, rsa.RSAPublicKey):
-                    cert_info["key_type"] = "RSA"
-                    cert_info["key_size"] = public_key.key_size
-                elif isinstance(public_key, ec.EllipticCurvePublicKey):
-                    cert_info["key_type"] = "EC"
-                    cert_info["key_size"] = public_key.key_size
-                elif isinstance(public_key, ed25519.Ed25519PublicKey):
-                    cert_info["key_type"] = "Ed25519"
-                    cert_info["key_size"] = 256
-                elif isinstance(public_key, ed448.Ed448PublicKey):
-                    cert_info["key_type"] = "Ed448"
-                    cert_info["key_size"] = 456
-                else:
-                    cert_info["key_type"] = type(public_key).__name__
+                certificate_details = inspect_cer(cert_der)
+                cert_info["certificate_details"] = certificate_details
+                cert_info["san"] = certificate_details["san_dns_names"]
+                cert_info["key_type"] = certificate_details["public_key_type"]
+                cert_info["key_size"] = certificate_details["public_key_size"]
                 return cert_info
 
             # Unique handling for certificate parsing errors

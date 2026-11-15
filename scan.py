@@ -48,11 +48,7 @@ def main():
 
         # Prints only findings
         if result["findings"]:
-            print(
-                ">> [COMPLETED] Findings summary:",
-                json.dumps(result["findings"], indent=2),
-                sep="\n"
-            )
+            print(">> [COMPLETED] Findings summary:", json.dumps(result["findings"], indent=2), sep="\n")
     return result
 
 
