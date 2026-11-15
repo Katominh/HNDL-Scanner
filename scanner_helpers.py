@@ -130,7 +130,7 @@ def check_certificate(addr):
 
 
 def probe_weak_ciphers(addr):
-    """Probe legacy cipher suites and preserve uncertain results."""
+    """Probe legacy cipher suites and leave uncertain results alone."""
     supported_ciphers = []
     rejected_ciphers = []
     weak_ciphers = [
@@ -141,7 +141,7 @@ def probe_weak_ciphers(addr):
         "RC4-SHA",
         "ECDHE-RSA-DES-CBC3-SHA",
         "ECDHE-RSA-AES128-SHA",
-        "ECDHE-RSA-AES256-SHA",
+        "ECDHE-RSA-AES256-SHA"
     ]
 
     for cipher in weak_ciphers:
@@ -157,10 +157,7 @@ def probe_weak_ciphers(addr):
             rejected_ciphers.append(result)
             print_err(addr, f"cipher {cipher} probe", result, e)
 
-    return {
-        "supported": supported_ciphers,
-        "rejected": rejected_ciphers,
-    }
+    return {"supported": supported_ciphers, "rejected": rejected_ciphers}
 
 
 # =============================================================================================
