@@ -47,7 +47,7 @@ def main():
         )
 
         try:
-            with open("hndl_scan_results.json", "w") as f:
+            with open("hndl_scan_results.txt", "w") as f:
                 json.dump(result, f, indent=2)
         except Exception as e:
             print(f">> [ERROR] Failed to write scan results to hndl_scan_results.txt: {e}")
