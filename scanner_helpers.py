@@ -1,6 +1,8 @@
 import socket, ssl, warnings
 
+# My modules
 from certificate_x509 import inspect_cer
+from key_exchange import get_tls_facts
 
 # =============================================================================================
 # CORE FUNCTION SCANS
@@ -68,11 +70,10 @@ def check_tls_version(addr):
             with tls_connect(addr.hostname, addr.port, tls_version=version) as ssock:
                 supported_versions.append({
                     "name": name,
-                    "version": ssock.version(),
                     "supported": True,
                     "status": "supported",
                     "reason": None,
-                    "cipher": ssock.cipher()[0],
+                    "facts": get_tls_facts(ssock),
                 })
                 print(f">> [INFO] {addr.hostname}:{addr.port} supports {ssock.version()}")
 

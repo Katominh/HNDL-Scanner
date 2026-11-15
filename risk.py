@@ -4,11 +4,23 @@ def evaluate_quantum_risk(addr, results):
     print(f">> [INFO] Evaluating quantum risk for {addr.hostname}:{addr.port}...")
 
     for version in results["tls_versions"]:
-        if version["supported"] and version["name"] in ("TLS 1.0", "TLS 1.1"):
+        facts = version.get("facts") or {}
+        key_exchange = facts.get("key_exchange") or {}
+
+        if key_exchange.get("name") == "RSA":
             findings.append({
-                "type": "obsolete_tls_version",
+                "category": "key_exchange",
+                "type": "rsa_key_transport",
                 "severity": "high",
-                "detail": (f"The obsolete TLS version {version['name']} is supported")
+                "detail": f"{version['name']} uses RSA key transport. Classical forward secrecy is not present"
+            })
+
+        if key_exchange.get("name") in ("ECDHE", "DHE"):
+            findings.append({
+                "category": "key_exchange",
+                "type": "classical_forward_secrecy",
+                "severity": "informational",
+                "detail": f"{version['name']} uses {key_exchange['name']}; classical forward secrecy is present"
             })
 
     weak_cipher_names = {"AES128-SHA", "AES256-SHA", "DES-CBC3-SHA", "RC4-MD5", "RC4-SHA"}
