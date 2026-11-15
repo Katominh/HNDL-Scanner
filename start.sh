@@ -49,7 +49,7 @@ echo "=================================================="
 if [ "$VERBOSE" = true ]; then
     "$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" -v "$TARGET" 2>&1 | tee "$SCRIPT_DIR/hndl_scan_results.txt"
 else
-    "$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" "$TARGET" 2>&1 | tee "$SCRIPT_DIR/hndl_scan_results.txt"
+    "$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" "$TARGET" 2>&1
 fi
 echo ""
 echo "[+] Scanning pipeline complete."
