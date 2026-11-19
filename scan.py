@@ -43,7 +43,7 @@ def main():
     else:
         print(
             f">> [COMPLETED] HNDL vulnerability scan completed for {args.hostname}:{args.port}",
-            ">> [COMPLETED] See the scan results in hndl_scan_results.json for details.", sep="\n"
+            ">> [COMPLETED] See the scan results in hndl_scan_results.txt for details.", sep="\n"
         )
 
         try:
