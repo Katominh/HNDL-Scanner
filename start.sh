@@ -67,7 +67,7 @@ if [[ "$RUN_NMAP" =~ ^[Yy]$ ]]; then
     echo "=================================================="
     echo "[*] Running Nmap TLS & Port Recon on $TARGET..."
     echo "=================================================="
-    nmap -F -A --script ssl-enum-ciphers "$TARGET" 2>&1 | tee "$SCRIPT_DIR/nmap_tls_scan_results.txt"
+    nmap -F -A --script ssl-enum-ciphers "$TARGET" 2>&1 | tee "$SCRIPT_DIR/results/nmap_tls_scan_results.txt"
 else
     echo "[-] Skipping Nmap TLS & Port Recon scan."
 fi
@@ -83,7 +83,7 @@ PY_ARGS=("$TARGET" "-p" "$PORT" "-sy" "$SECRECY_YEARS")
 if [ "$VERBOSE" = true ]; then
     PY_ARGS+=("-v")
 fi
-"$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" "${PY_ARGS[@]}" 2>&1 | tee "$SCRIPT_DIR/hndl_scan_results.txt"
+"$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" "${PY_ARGS[@]}" 2>&1 | tee "$SCRIPT_DIR/results/hndl_scan_results.txt"
 
 echo ""
 echo "[+] Scanning pipeline complete."
