@@ -1,7 +1,7 @@
 #!/bin/bash
 
 TARGET=""
-PORT=433
+PORT=443
 VERBOSE=false
 SECRECY_YEARS=10
 
@@ -83,7 +83,7 @@ PY_ARGS=("$TARGET" "-p" "$PORT" "-sy" "$SECRECY_YEARS")
 if [ "$VERBOSE" = true ]; then
     PY_ARGS+=("-v")
 fi
-"$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" "${PY_ARGS[@]}" 2>&1 | tee "$SCRIPT_DIR/results/hndl_scan_results.txt"
+"$PYTHON_EXEC" "$SCRIPT_DIR/scan.py" "${PY_ARGS[@]}" 2>&1 | tee "$SCRIPT_DIR/results/results.txt"
 
 echo ""
 echo "[+] Scanning pipeline complete."
