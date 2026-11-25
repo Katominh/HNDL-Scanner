@@ -2,7 +2,7 @@ import argparse
 import json
 
 # My modules
-from risk import evaluate_quantum_risk
+from risk import evaluate_quantum_risk, score_risks
 from scanner_helpers import check_certificate, check_tls_version, default_http, default_https, probe_weak_ciphers
 
 
@@ -12,6 +12,7 @@ def main():
     parser.add_argument("hostname", type=str, help="Target hostname or IP address to scan (e.g. google.com).")
     parser.add_argument("-p", "--port", type=int, default=443, help="Port to scan (default: 443).")
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output for the handshake.")
+    parser.add_argument("-sy", "--secrecy-year", type=int, default=10, help="Duration of data secrecy (default: 10 years).")
     args = parser.parse_args()
 
     # Start scanning
@@ -28,10 +29,10 @@ def main():
         "https": default_https(args),
         "tls_versions": check_tls_version(args),
         "certificate": check_certificate(args),
-        "ciphers": probe_weak_ciphers(args),
-        "findings": [],
+        "ciphers": probe_weak_ciphers(args)
     }
     result["findings"] = evaluate_quantum_risk(args, result)
+    # result["risk_scores"] = score_risks(args.secrecy_year, result["findings"])
 
     # Done
     if args.verbose:
@@ -43,8 +44,14 @@ def main():
     else:
         print(
             f">> [COMPLETED] HNDL vulnerability scan completed for {args.hostname}:{args.port}",
-            ">> [COMPLETED] See the scan results in hndl_scan_results.json for details.", sep="\n"
+            ">> [COMPLETED] See the scan results in hndl_scan_results.txt for details.", sep="\n"
         )
+
+        try:
+            with open("/results/hndl_scan_results.txt", "w") as f:
+                json.dump(result, f, indent=2)
+        except Exception as e:
+            print(f">> [ERROR] Failed to write scan results to hndl_scan_results.txt: {e}")
 
         # Prints only findings
         if result["findings"]:

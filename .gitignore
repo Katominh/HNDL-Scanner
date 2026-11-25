@@ -15,10 +15,13 @@ venv/
 ENV/
 
 # Scan Results and Logs
-nmap_tls_scan_results.txt
-hndl_scan_results.txt
-test.py
+*results.txt
 *.log
+
+# Side folders
+tests/*
+todos/*
+results/*
 
 # IDEs and Editors
 .vscode/

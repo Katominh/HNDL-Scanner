@@ -1,6 +1,8 @@
 import socket, ssl, warnings
 
+# My modules
 from certificate_x509 import inspect_cer
+from key_exchange import get_tls_facts
 
 # =============================================================================================
 # CORE FUNCTION SCANS
@@ -68,11 +70,10 @@ def check_tls_version(addr):
             with tls_connect(addr.hostname, addr.port, tls_version=version) as ssock:
                 supported_versions.append({
                     "name": name,
-                    "version": ssock.version(),
                     "supported": True,
                     "status": "supported",
                     "reason": None,
-                    "cipher": ssock.cipher()[0],
+                    "facts": get_tls_facts(ssock),
                 })
                 print(f">> [INFO] {addr.hostname}:{addr.port} supports {ssock.version()}")
 
@@ -129,7 +130,7 @@ def check_certificate(addr):
 
 
 def probe_weak_ciphers(addr):
-    """Probe legacy cipher suites and preserve uncertain results."""
+    """Probe legacy cipher suites and leave uncertain results alone."""
     supported_ciphers = []
     rejected_ciphers = []
     weak_ciphers = [
@@ -140,7 +141,7 @@ def probe_weak_ciphers(addr):
         "RC4-SHA",
         "ECDHE-RSA-DES-CBC3-SHA",
         "ECDHE-RSA-AES128-SHA",
-        "ECDHE-RSA-AES256-SHA",
+        "ECDHE-RSA-AES256-SHA"
     ]
 
     for cipher in weak_ciphers:
@@ -151,15 +152,12 @@ def probe_weak_ciphers(addr):
                     f">> [INFO] {addr.hostname}:{addr.port} supports weak cipher: {cipher}")
                 supported_ciphers.append(dict(base, status="supported", reason=None))
 
-        except Exception as e:
+        except Exception as e: # Format bug here, leave it for last 
             result = err_result(base, e)
             rejected_ciphers.append(result)
-            print_err(addr, f"cipher {cipher} probe", result, e)
+            print_err(addr, f"cipher {cipher} probe", result, e) 
 
-    return {
-        "supported": supported_ciphers,
-        "rejected": rejected_ciphers,
-    }
+    return {"supported": supported_ciphers, "rejected": rejected_ciphers}
 
 
 # =============================================================================================
@@ -195,7 +193,9 @@ def tls_connect(hostname, port, tls_version=None, verification_mode=ssl.CERT_NON
 def print_err(addr, operation, result, error):
     """Log a classified failure when user choose verbose output."""
     if addr.verbose:
-        print(f"-- [VERBOSE] {addr.hostname}:{addr.port} {operation}: {result['reason']}: {error}")
+        # Darn it - Python's error msg handling is inconsistent
+        err_msg = error.args[0] if len(error.args) == 1 else error
+        print(f"-- [VERBOSE] {addr.hostname}:{addr.port} {operation}: {result['reason']}: {err_msg}")
 
 
 def err_result(base, error, cert=False, cert_parse=False):
@@ -205,7 +205,7 @@ def err_result(base, error, cert=False, cert_parse=False):
     result["status"] = status
     result["supported"] = supported
     result["reason"] = reason
-    result["detail"] = str(error) or None
+    result["details"] = error.args[0] if len(error.args) == 1 else str(error)
 
     # Specifically for cert checks
     if cert:
