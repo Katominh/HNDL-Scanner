@@ -1,5 +1,4 @@
-import argparse
-import json
+import argparse, json, os
 
 # My modules
 from risk import evaluate_quantum_risk, score_risks
@@ -14,6 +13,10 @@ def main():
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose output for the handshake.")
     parser.add_argument("-sy", "--secrecy-year", type=int, default=10, help="Duration of data secrecy (default: 10 years).")
     args = parser.parse_args()
+
+    if args.secrecy_year < 0:
+        print(">> [ERROR] Secrecy year must be a non-negative integer.")
+        return
 
     # Start scanning
     print(
@@ -32,7 +35,7 @@ def main():
         "ciphers": probe_weak_ciphers(args)
     }
     result["findings"] = evaluate_quantum_risk(args, result)
-    # result["risk_scores"] = score_risks(args.secrecy_year, result["findings"])
+    result["risk_scores"] = score_risks(args.secrecy_year, result["findings"])
 
     # Done
     if args.verbose:
@@ -48,7 +51,8 @@ def main():
         )
 
         try:
-            with open("/results/hndl_scan_results.txt", "w") as f:
+            os.makedirs("./results", exist_ok=True)
+            with open("./results/hndl_scan_results.txt", "w") as f:
                 json.dump(result, f, indent=2)
         except Exception as e:
             print(f">> [ERROR] Failed to write scan results to hndl_scan_results.txt: {e}")
@@ -56,6 +60,7 @@ def main():
         # Prints only findings
         if result["findings"]:
             print(">> [COMPLETED] Findings summary:", json.dumps(result["findings"], indent=2), sep="\n")
+            print("\n>> [COMPLETED] Risk scores summary:", json.dumps(result["risk_scores"], indent=2), sep="\n")
     return result
 
 

@@ -213,103 +213,83 @@ def evaluate_quantum_risk(addr, results):
 
 
 def score_risks(secrecy_year, findings):
-    # """Score the risks based on the secrecy duration and findings."""
-    # risk_scores = {
-    #     "key_exchange": None,
-    #     "cipher": None,
-    #     "certificate": None,
-    #     "protocol": None
-    # }
+    """Score the risks based on the secrecy duration and findings."""
+    CATEGORIES = ("key_exchange", "cipher", "certificate", "protocol")
+    SCORES = {
+        "protocol": {"legacy_tls": 100},
+        "cipher": {"weak_cipher": 90},
+        "key_exchange": {
+            "rsa_key_transport": 100,
+            "classical_forward_secrecy": 80,
+        },
+        "certificate": {
+            "untrusted_certificate": 100,
+            "expired_certificate": 100,
+            "certificate_not_yet_valid": 100,
+            "missing_dns_san": 80,
+            "weak_certificate_signature": 75,
+            "small_rsa_certificate_key": 75,
+        }
+    }
+    SECERCY_BIAS = None
 
-    # # Loops through findings, determines categories, and scores
-    # for finding in findings:
-    #     category = finding.get("category")
+    # Set bias based on secrecy duration
+    if secrecy_year < 5:
+        SECERCY_BIAS = -50
+    elif secrecy_year > 10:
+        SECERCY_BIAS = 0
+    else:
+        SECERCY_BIAS = -25
 
-    #     match category:
-    #         case "post_quantum":
-    #             continue  # Post-quantum findings are not scored directly
+    category_scores = {}
+    category_findings = {}
+    category_unknown = {}
 
-    #         case "protocol":
-    #             category = finding.get("category")
-    #             match category:
-    #                 case None:
-    #                     score = 0
-    #                 case "legacy_tls":
-    #                     score = 100
-    #                 case _:
-    #                     score = None
+    # Create skeleton structure
+    for cat in CATEGORIES:
+        category_scores[cat] = []
+        category_findings[cat] = []
+        category_unknown[cat] = []
 
-    #             risk_scores["protocol"] = {
-    #                 "score": score,
-    #                 "status": "assessed" if finding.get("confidence") == "confirmed" else "unassessed",
-    #                 "label": finding.get("severity"),
-    #                 "basis": finding.get("detail")
-    #             }
+    # Loop through findings
+    for finding in findings:
+        category = finding.get("category")
+        finding_type = finding.get("type")
 
-    #         case "key_exchange":
-    #             match finding.get("type"):
-    #                 case None:
-    #                     score = 0
-    #                 case "rsa_key_transport":
-    #                     score = 100
-    #                 case "classical_forward_secrecy":
-    #                     score = 80
-    #                 case _:
-    #                     score = None
+        if category not in category_scores:
+            continue
 
-    #             risk_scores["key_exchange"] = {
-    #                 "score": score,
-    #                 "status": "assessed" if finding.get("confidence") == "confirmed" else "unassessed",
-    #                 "label": finding.get("severity"),
-    #                 "basis": finding.get("detail")
-    #             }
+        score = SCORES.get(category, {}).get(finding_type)
+        if score is None:
+            category_unknown[category].append(finding)
+            continue
 
-    #         case "cipher":
-    #             category = finding.get("type")
-    #             match category:
-    #                 case None:
-    #                     score = 0
-    #                 case "weak_cipher":
-    #                     score = 90
-    #                 case "weak_cipher_unknown":
-    #                     score = 70
-    #                 case _:
-    #                     score = None
+        score += SECERCY_BIAS
+        category_scores[category].append(score)
+        category_findings[category].append(finding)
 
-    #             risk_scores["cipher"] = {
-    #                 "score": score,
-    #                 "status": "assessed" if finding.get("confidence") == "confirmed" else "unassessed",
-    #                 "label": finding.get("severity"),
-    #                 "basis": finding.get("detail")
-    #             }
-    #         case "certificate":
-    #             category = finding.get("type")
-    #             match category:
-    #                 case None:
-    #                     score = 0
-    #                 case "untrusted_certificate", "expired_certificate", "certificate_not_yet_valid":
-    #                     score = 100
-    #                 case "missing_dns_san":
-    #                     score = 80
-    #                 case "weak_certificate_signature":
-    #                     score = 75
-    #                 case "small_rsa_certificate_key":
-    #                     score = 75
-    #                 case _:
-    #                     score = None
+    risk_scores = {}
 
-    #             risk_scores["certificate"] = {
-    #                 "score": score,
-    #                 "status": "assessed" if finding.get("confidence") == "confirmed" else "unassessed",
-    #                 "label": finding.get("severity"),
-    #                 "basis": finding.get("detail")
-    #             }
+    for cat in CATEGORIES:
+        score = category_scores[cat]
 
-    # # Adjust scores based on secrecy year
-    # # if secrecy_year < 5:
-    # #     risk_scores["high"] = max(0, risk_scores["high"] - 1)
-    # #     risk_scores["medium"] = max(0, risk_scores["medium"] - 1)
-    # #     risk_scores["low"] = max(0, risk_scores["low"] - 1)
+        if score:
+            risk_scores[cat] = {
+                "score": max(score),
+                "status": "assessed",
+                "basis": [f.get("detail") for f in category_findings[cat]]
+            }
+        elif category_unknown[cat]:
+            risk_scores[cat] = {
+                "score": None,
+                "status": "unassessed",
+                "basis": [f.get("detail") for f in category_unknown[cat]]
+            }
+        else:
+            risk_scores[cat] = {
+                "score": 10,
+                "status": "assessed",
+                "basis": []
+            }
 
-    # return risk_scores
-    pass
+    return risk_scores
