@@ -122,7 +122,7 @@ def evaluate_quantum_risk(addr, results):
                 "severity": M_SEVERITY,
                 "confidence": "confirmed",
                 "evidence": {"cipher": cipher["cipher"]},
-                "detail": f"The weak cipher {cipher['cipher']} is supported"
+                "detail": f"The quantum-vulnerable cipher {cipher['cipher']} is supported"
             })
 
     for cipher in results["ciphers"]["rejected"]:
