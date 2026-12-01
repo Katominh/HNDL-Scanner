@@ -2,3 +2,4 @@ cffi==2.1.1
 cryptography==50.0.2
 pycparser==3.12
 pytest==9.2.0
+streamlit==1.67.0
