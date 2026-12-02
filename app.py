@@ -1,6 +1,4 @@
 import streamlit as st
-import json
-
 from scan import run_scan
 
 
@@ -55,13 +53,13 @@ st.caption(
 
 # Show risk scores
 risk_scores = result.get("risk_scores") or {}
-score_columns = st.columns(4)
-for column, category in zip(score_columns, ("key_exchange", "cipher", "certificate", "protocol")):
-    category_result = risk_scores.get(category) or {}
-    score = category_result.get("score")
-    value = "Unassessed" if score is None else str(score)
+score_cols = st.columns(4)
+for column, category in zip(score_cols, ("key_exchange", "cipher", "certificate", "protocol")):
+    cat_result = risk_scores.get(category) or {}
+    score = cat_result.get("score")
+    value = "Unassessed" if (score is None) else str(score)
     column.metric(del_underscore(category), value)
-    if category_result.get("status") == "unassessed":
+    if cat_result.get("status") == "unassessed":
         column.caption("Insufficient evidence to score")
 
 # Make 6 tabs
@@ -83,7 +81,7 @@ with overview:
         score_rows.append({"Category": del_underscore(category), "Score": score})
 
     if score_rows:
-        st.bar_chart(score_rows, x="Category", y="Score", y_label="Risk score (0–100)")
+        st.bar_chart(score_rows, x="Category", y="Score", y_label="Risk score (0–100)", color="#FF7E7E")
     else:
         st.info("No assessed risk scores are available to chart.")
 
@@ -95,6 +93,7 @@ with overview:
 
     if unassessed_categories:
         st.caption("Not shown because there was insufficient evidence to score: " + ", ".join(unassessed_categories))
+    st.divider()
 
     # Show HTTP/HTTPS 
     http_result = result.get("http") or {}
@@ -110,12 +109,13 @@ with overview:
         "Available" if https_result.get("supported") else "Unavailable / unknown",
         help=f"Port {https_result.get('port', result['port'])}",
     )
+    st.divider()
 
     # Show findings summary
     findings = result.get("findings") or []
     severity_counts = {}
     for finding in findings:
-        severity = finding.get("serverity") or "Unknown"
+        severity = finding.get("severity") or "Unknown"
         severity_counts[severity] = severity_counts.get(severity, 0) + 1
 
     st.markdown("#### Findings summary")
@@ -245,15 +245,19 @@ with certificate_tab:
 # =======================================================================
 with recom_tab:
     st.markdown("#### Recommendations")
-    st.markdown(
-        """
-        - Use strong, quantum-resistant algorithms for key exchange and encryption.
-        - Avoid weak or deprecated ciphers and protocols (e.g., SSLv3, TLS 1.0, TLS 1.1).
-        - Ensure certificates are valid, trusted, and use strong signature algorithms.
-        - Regularly update and patch server software to mitigate known vulnerabilities.
-        - Consider implementing forward secrecy to protect past communications.
-        """
-    )
+    with st.expander("View general recommendations"):
+        st.markdown(
+            """
+            - Ensure certificates are valid, trusted, and use strong signature algorithms.
+            - Regularly update and patch server software to mitigate known vulnerabilities.
+            - Consider implementing post-quantum forward secrecy to protect past communications.
+            """
+        )
+
+    for type, recoms in result.get("recommendations", {}).items():
+        with st.expander(f"Recommendations for {del_underscore(type)}", expanded=True):
+            for rec in recoms:
+                st.markdown(f"- {rec}")
 
 # =======================================================================
 # Raw JSON tab
