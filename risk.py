@@ -28,7 +28,7 @@ def evaluate_quantum_risk(addr, results):
         facts = version.get("facts") or {}
         key_exchange = facts.get("key_exchange") or {}
 
-        if version.get("supported") is True and version.get("name") in ("TLS 1.0", "TLS 1.1"):
+        if version.get("supported") and version.get("name") in ("TLS 1.0", "TLS 1.1"):
             findings.append({
                 "category": "protocol",
                 "type": "legacy_tls",
@@ -71,7 +71,7 @@ def evaluate_quantum_risk(addr, results):
                     "cipher": facts.get("cipher_name"),
                     "key_exchange": key_exchange
                 },
-                "detail": f"{version['name']} uses {key_exchange['name']}; classical forward secrecy is present, but no post-quantum protection is provided"
+                "detail": f"{version['name']} uses {key_exchange['name']} | classical forward secrecy is present, but no post-quantum protection is provided"
             })
             findings.append({
                 "category": "post_quantum",
@@ -93,7 +93,7 @@ def evaluate_quantum_risk(addr, results):
                     "cipher": facts.get("cipher_name"),
                     "key_exchange": key_exchange
                 },
-                "detail": "Python ssl does not expose the negotiated TLS 1.3 key-exchange group; PQC/hybrid support is not determined"
+                "detail": "Python ssl does not expose the negotiated TLS 1.3 key-exchange group | PQC/hybrid support is not determined"
             })
 
         if key_exchange.get("status") == "unknown":
@@ -122,7 +122,7 @@ def evaluate_quantum_risk(addr, results):
                 "severity": M_SEVERITY,
                 "confidence": "confirmed",
                 "evidence": {"cipher": cipher["cipher"]},
-                "detail": f"The weak cipher {cipher['cipher']} is supported"
+                "detail": f"The quantum-vulnerable cipher {cipher['cipher']} is supported"
             })
 
     for cipher in results["ciphers"]["rejected"]:

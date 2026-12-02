@@ -59,8 +59,9 @@ else
 fi
 
 # Nmap 1st
-echo "WARNING: The Network Mapper (Nmap) is a reconnaissance tool that can be used for both legitimate and malicious purposes. Please make sure you are authorized to use it against any target."
-read -rp "Do you want to run the Nmap TLS & Port Recon scan? (y/n): " RUN_NMAP
+echo "[!] WARNING: The Network Mapper (Nmap) is a reconnaissance tool that can be used for both legitimate and malicious purposes. Please make sure you are authorized to use it against any target."
+echo ""
+read -rp "[?] Do you want to run the Nmap TLS & Port Recon scan? (y/n): " RUN_NMAP
 
 # Build Nmap command
 if [[ "$RUN_NMAP" =~ ^[Yy]$ ]]; then
