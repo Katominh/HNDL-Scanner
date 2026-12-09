@@ -72,7 +72,7 @@ overview, findings_tab, tls_tab, certificate_tab, recom_tab, raw_tab = st.tabs(N
 # ========================================================================
 with overview:
     st.markdown("#### Risk scores")
-    st.caption("Scores range from 0 (secure) to 100 (vulnerable). Higher scores indicate greater risk.")
+    st.caption("Scores range from 10 (secure) to 100 (vulnerable). Higher scores indicate greater risk.")
 
     # Score bar graph
     score_rows = []
@@ -81,7 +81,7 @@ with overview:
         score_rows.append({"Category": del_underscore(category), "Score": score})
 
     if score_rows:
-        st.bar_chart(score_rows, x="Category", y="Score", y_label="Risk score (0–100)", color="#FF7E7E")
+        st.bar_chart(score_rows, x="Category", y="Score", y_label="Risk score (10–100)", color="#FF7E7E")
     else:
         st.info("No assessed risk scores are available to chart.")
 

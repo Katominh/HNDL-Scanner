@@ -8,7 +8,7 @@ NIST = {
         more_info
     ],
     "weak_cipher": [
-        "For more post-quantum resilient ciphers, consider using approved TLS 1.3 Cipher Suites.",
+        "For more post-quantum resilient ciphers, consider only enabling TLS 1.3 Cipher Suites.",
         "Examples include AES-GCM, AES-CTR, AES-CBC, or ChaCha20-Poly1305.",
         more_info
     ],
